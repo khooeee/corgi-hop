@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#221d36">
+<title>Corgi Hop</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; background:#221d36; color:#fffbdb; display:grid; place-items:center; height:100dvh;
+    font-family:monospace; user-select:none; -webkit-user-select:none; touch-action:none; overflow:hidden}
+  main {position:relative; width:min(100vw,177.77778dvh); aspect-ratio:16/9}
+  canvas {display:block; width:100%; height:100%; image-rendering:pixelated; touch-action:none}
+  #touch {position:absolute; inset:auto 1.5% 3%; display:flex; gap:1.5%; pointer-events:none}
+  #touch[hidden] {display:none}
+  button {pointer-events:auto; width:10%; aspect-ratio:1; padding:0; color:white; background:#221d3688;
+    border:2px solid #ffffff99; border-radius:30%; touch-action:none; font:bold min(2.2vw,4dvh) monospace}
+  button.active {background:#ffbc41cc}
+  button:nth-child(3) {margin-left:auto}
+  #status {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  @media (orientation:portrait) {#touch {bottom:-40%; gap:2%} button {width:17%;font-size:4vw}}
+</style>
+<main>
+  <canvas width="480" height="270" aria-label="Corgi Hop. Move with arrows, Space to jump, Down to dig, Shift to dash, Escape to pause. Use arrows and Enter for menus."></canvas>
+  <div id="touch" hidden>
+    <button data-key="ArrowLeft" aria-label="Move left">◀</button>
+    <button data-key="ArrowRight" aria-label="Move right">▶</button>
+    <button data-key="ArrowDown">DIG</button>
+    <button data-key="ShiftLeft">DASH</button>
+    <button data-key="Space">JUMP</button>
+  </div>
+  <div id="status" aria-live="polite"></div>
+</main>
+<!-- game -->
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "corgi-hop",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit && node --test tests/*.test.mjs && npm run build",
+    "build": "node build.mjs",
+    "cover": "node cover.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "esbuild": "0.27.2",
+    "typescript": "5.9.3"
+  }
+}
