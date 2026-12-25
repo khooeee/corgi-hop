@@ -4,7 +4,7 @@ declare const SQUEAK:string
 let ctx:AudioContext|undefined, squeak:AudioBuffer|undefined
 const effects:Record<Exclude<Cue,'ball'>|'menu',number[]> = {
   jump:[330,670,.11,.044], spring:[260,1080,.19,.062],
-  dig:[152,50,.09,.064], dash:[728,117,.14,.05],
+  dig:[152,50,.09,.064],
   bone:[870,1330,.067,.033], toy:[480,1570,.23,.072], cake:[620,1940,.29,.065],
   check:[410,986,.32,.068], fall:[410,70,.32,.08], finish:[260,1510,.46,.08],
   menu:[470,690,.069,.045],land:[125,56,.09,.06]

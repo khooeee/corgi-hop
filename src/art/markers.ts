@@ -29,7 +29,7 @@ function sign(kind:string,t:number){
     path(-6,-28,[[0,-22],[6,-28]],undefined,cream,3)
     for(let j=0;j<3;j++)orb(54+j*4,-2,j+3,'#d9874c','#98502e','#5b302e')
     sparkle(56,-10+Math.sin(t*5)*2,4,gold)
-  }else if(kind==='double')goodie('ball',0,-25)
+  }else if(kind==='flight')goodie('ball',0,-25)
   else for(const shift of [1.35,0]){
     const c=shift?'#a34528':cream
     line(-8,-24+shift,7,-24+shift,c,3.4)
@@ -62,7 +62,7 @@ export function marker(m:Marker,t:number,lit=false){
       return
     }
     shadow(0,0,26,5)
-    if(['start','arrow','double','dig'].includes(m.kind)){sign(m.kind,t);return}
+    if(['start','arrow','flight','dig'].includes(m.kind)){sign(m.kind,t);return}
     if(m.kind==='hydrant'){
       rect(-10,-32,20,35,across(-10,10,'#c33139','#ff7166','#ef2936','#a72642'),7,'#792332')
       for(const y of [-26,-4])rect(-13,y,26,6,ramp(y,y+6,'#ff8276','#ec3f49','#982b3e'),3)

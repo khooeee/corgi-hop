@@ -5,7 +5,7 @@ import { size } from '../src/play/course.ts'
 import { newBook } from '../src/play/saves.ts'
 import { position, threat } from '../src/play/motion.ts'
 
-const still={dir:0,press:false,jump:false,dash:false,dig:false}
+const still={dir:0,press:false,jump:false,descend:false,dig:false}
 const run=(i=0, book=newBook())=>new Run(i,book,()=>{})
 function advance(r,ticks,change={}){
   for(let i=0;i<ticks;i++)r.step(1/120,{...still,...change})
@@ -50,34 +50,32 @@ test('both a late jump from the edge and a jump queued just before landing work'
   assert.ok(!r.floor)
   advance(r,1,{jump:true,press:true})
   assert.ok(r.vy<0)
+  // Spend the extra jump so the next press should queue until landing.
+  advance(r,1,{jump:true,press:true})
+  assert.equal(r.airJump,false)
   r.x=165;r.y=178;r.vy=100
   advance(r,1,{jump:true,press:true})
   advance(r,5,{jump:true})
   assert.ok(r.vy<0)
 })
 
-test('tennis ball gives one midair jump per leap and a temporary dash',()=>{
+test('every leap gets one extra jump without a pickup, even after a respawn',()=>{
   const r=run()
-  const ball=r.level.items.find(p=>p.kind==='ball')
-  stand(r,r.level.platforms.find(p=>ball.x>p.x && ball.x<p.x+p.w),ball.x)
-  r.collect()
-  assert.equal(r.power,9)
-  advance(r,1,{jump:true,press:true})
-  advance(r,48,{jump:true})
-  advance(r,1,{jump:true,press:true})
-  assert.ok(r.vy< -300)
-  advance(r,21,{jump:true})
-  const vy=r.vy
-  advance(r,1,{jump:true,press:true})
-  assert.ok(r.vy>vy)
-  advance(r,10,{dash:true})
-  assert.ok(r.x>ball.x+20 && r.dash>0)
-  // Stand clear of the respawning ball.
-  r.x=ball.x+35
-  advance(r,1200)
-  assert.equal(r.power,0)
-  advance(r,1,{dash:true})
-  assert.equal(r.dash,0)
+  for(let leap=0;leap<3;leap++){
+    if(leap===2){r.fail();advance(r,65)}
+    assert.ok(r.floor)
+    advance(r,1,{jump:true,press:true})
+    advance(r,58,{jump:true})
+    assert.ok(r.vy>0)
+    advance(r,1,{jump:true,press:true})
+    assert.ok(r.vy< -300)
+    advance(r,21,{jump:true})
+    const vy=r.vy
+    advance(r,1,{jump:true,press:true})
+    assert.ok(r.vy>vy)
+    advance(r,120)
+    assert.equal(r.flight,0)
+  }
 })
 
 test('a spring bounces without input, moving platforms carry passengers',()=>{

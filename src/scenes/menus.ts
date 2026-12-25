@@ -36,11 +36,11 @@ export function help(touch:boolean){
   panel(57,19,366,230)
   heading('How to play',33)
   const lines=touch?[
-    ['Arrows','Move left or right'],['Jump','Hold to leap higher'],['Dig','Dig at sparkling dirt'],
-    ['Tennis ball','Double jump for 9 seconds'],['Dash','Zoom while powered up'],['Pause','Resume or restart']
+    ['Arrows','Move left or right'],['Jump','Hold to leap higher'],['Double jump','Tap Jump again in midair'],
+    ['Dig','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['Pause','Resume or restart']
   ]:[
-    ['A D / Arrows','Move left or right'],['Space','Hold to leap higher'],['S / Down','Dig at sparkling dirt'],
-    ['Tennis ball','Double jump for 9 seconds'],['Shift','Dash while powered up'],['R / Esc','Restart / Pause']
+    ['A D / Arrows','Move left or right'],['Space / Up','Hold to leap higher'],['Double jump','Press jump again in midair'],
+    ['S / Down','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['R / Esc','Restart / Pause']
   ]
   lines.forEach(([a,b],i)=>{
     text(a,81,62+i*16,'#a94b39',1,'left')

@@ -7,7 +7,7 @@ import {newBook} from '../src/play/saves.ts'
 import {Run} from '../src/play/run.ts'
 import {worlds} from '../src/play/worlds.ts'
 
-const idle={dir:0,press:false,jump:false,dash:false,dig:false}
+const idle={dir:0,press:false,jump:false,descend:false,dig:false}
 
 test('a fall draws the corgi again on the first playable frame and after protection ends',()=>{
   const book=newBook()

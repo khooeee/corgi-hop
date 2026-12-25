@@ -11,10 +11,10 @@ Open **Corgi Hop.html** in a modern browser. The game runs offline. From a sourc
 | Action | Keyboard |
 | --- | --- |
 | Run | A and D or left and right |
-| Jump | Space or up, hold to jump higher |
+| Jump | Space, W or up, hold to jump higher |
 | Dig at sparkling soil | S or down |
-| Double jump | Jump again with a tennis ball active |
-| Dash with a tennis ball | Shift |
+| Double jump | Press jump a second time in midair, once per leap |
+| Fly with a tennis ball | Up, down and right arrows or W, S and D. Release to hover. |
 | Pause or resume | Escape |
 | Restart level | R |
 | Toggle sound | M |
@@ -24,7 +24,7 @@ Touch controls appear on touch devices. Play in landscape for a larger view.
 
 ## Finding everything
 
-Each level has three checkpoints and unlimited retries. Open **Levels** to pick any stop. Walking into a tennis ball gives nine seconds of double jumps and dashes. Balls come back after five seconds. Cupcakes unlock the bandana, flower, top hat and crown at 2, 6, 12 and 18 cupcakes.
+Each level has three checkpoints and unlimited retries. Open **Levels** to pick any stop. Jump to the tennis ball above the opening lawn to try flying. The corgi grows wings for five seconds. Watch the countdown and steer over a landing spot before the wings disappear. Each ball returns after five seconds once you move clear of it. Cupcakes unlock the bandana, flower, top hat and crown at 2, 6, 12 and 18 cupcakes.
 
 Your checkpoints, collections and outfit stay in this browser when local storage is available. Use the same file path and browser for the best chance of retaining progress. Replay or restart to go back for missed items. Previously collected items stay collected.
 

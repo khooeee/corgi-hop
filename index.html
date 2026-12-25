@@ -17,17 +17,18 @@
   button {pointer-events:auto; width:10%; aspect-ratio:1; padding:0; color:white; background:#221d3688;
     border:2px solid #ffffff99; border-radius:50%; touch-action:none; font:700 min(2.2vw,4dvh) Fredoka,sans-serif}
   button.active {background:#ffbc41cc}
+  #touch.flying button {border-color:#c7f464}
+  #touch.flying button:first-child {visibility:hidden}
   button:nth-child(3) {margin-left:auto}
   #status {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   @media (orientation:portrait) {#touch {bottom:-40%; gap:2%} button {width:17%;font-size:4vw}}
 </style>
 <main>
-  <canvas width="1440" height="810" aria-label="Corgi Hop. Move with arrows, Space to jump, Down to dig, Shift to dash, Escape to pause. Use arrows and Enter for menus."></canvas>
+  <canvas width="1440" height="810" aria-label="Corgi Hop. Move with arrows, Space twice to double jump, Down to dig. With a tennis ball fly up, down or right for five seconds. Escape to pause. Use arrows and Enter for menus."></canvas>
   <div id="touch" hidden>
     <button data-key="ArrowLeft" aria-label="Move left">◀</button>
     <button data-key="ArrowRight" aria-label="Move right">▶</button>
     <button data-key="ArrowDown">DIG</button>
-    <button data-key="ShiftLeft">DASH</button>
     <button data-key="Space">JUMP</button>
   </div>
   <div id="status" aria-live="polite"></div>
