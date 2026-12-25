@@ -1,36 +1,20 @@
-import {box,ink} from './pixel.ts'
+import {ctx,ink} from './paint.ts'
 
-// One five-bit number per scanline, narrow punctuation trimmed in measure().
-const font:Record<string,number[]> = {
-  A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[15,16,16,16,16,16,15],
-  D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
-  G:[15,16,16,23,17,17,15], H:[17,17,17,31,17,17,17], I:[7,2,2,2,2,2,7],
-  J:[15,2,2,2,2,18,12], K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31],
-  M:[17,27,21,21,17,17,17], N:[17,25,25,21,19,19,17], O:[14,17,17,17,17,17,14],
-  P:[30,17,17,30,16,16,16], Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17],
-  S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14],
-  V:[17,17,17,17,17,10,4], W:[17,17,17,21,21,21,10], X:[17,17,10,4,10,17,17],
-  Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
-  0:[14,17,19,21,25,17,14], 1:[2,6,2,2,2,2,7], 2:[14,17,1,2,4,8,31],
-  3:[30,1,1,14,1,1,30], 4:[2,6,10,18,31,2,2], 5:[31,16,16,30,1,1,30],
-  6:[14,16,16,30,17,17,14], 7:[31,1,2,4,4,8,8], 8:[14,17,17,14,17,17,14],
-  9:[14,17,17,15,1,1,14], '/':[1,1,2,4,8,16,16], '+':[0,4,4,31,4,4,0],
-  '-':[0,0,0,31,0,0,0], '!':[1,1,1,1,1,0,1], ':':[0,1,1,0,1,1,0],
-  '.':[0,0,0,0,0,1,1], '?':[14,17,1,2,4,0,4], "'":[1,1,1,0,0,0,0],
-  '>':[16,8,4,2,4,8,16], '<':[1,2,4,8,4,2,1], '=':[0,0,31,0,31,0,0]
-}
-function width(c:string){return 'I1 '.includes(c)?3:"!:.'".includes(c)?1:5}
+export const family='Fredoka, "Arial Rounded MT Bold", sans-serif'
 
 export function measure(s:string,k=1){
-  return ([...s.toUpperCase()].reduce((n,c)=>n+width(c)+1,0)-1)*k
+  ctx.font='700 100px '+family
+  return ctx.measureText(s).width*.103*k
 }
-export function text(s:string,x:number,y:number,color=ink,k=1,align:'left'|'center'|'right'='center'){
-  x=Math.round(x-measure(s,k)*(align==='left'?0:align==='center'?.5:1))
-  for(const c of s.toUpperCase()){
-    const w=width(c)
-    font[c]?.forEach((row,i)=>{
-      for(let j=0;j<w;j++) if(row & (1<<j)) box(x+(w-1-j)*k,y+i*k,k,k,color)
-    })
-    x+=(w+1)*k
-  }
+
+export function text(s:string,x:number,y:number,color=ink,k=1,align:'left'|'center'|'right'='center',limit=Infinity){
+  ctx.save()
+  const width=measure(s,k)
+  ctx.translate(x,y+3.5*k)
+  ctx.scale(.103*k*Math.min(1,limit/width),.103*k)
+  ctx.textAlign=align
+  ctx.textBaseline='middle'
+  ctx.fillStyle=color
+  ctx.fillText(s,0,0)
+  ctx.restore()
 }

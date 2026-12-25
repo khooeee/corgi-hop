@@ -3,7 +3,7 @@ import { worlds } from './worlds.ts'
 // Each phrase describes the next few landings. Uppercase letters add a challenge.
 const phrases: Record<string,string> = {
   lawn:'_u==d_w', easy:'=uwwdu=d', bench:'=uu=dwd_', hills:'uudduud=',
-  jump:'wuw=duwn', stairs:'uuuwdddw', dash:'Bwunndw=', rise:'uwuM=dnd',
+  jump:'wuw=duwn', stairs:'uuuwdddw', flight:'Bwunndw=', rise:'uwuM=dnd',
   spring:'=Jhwdu=d', launch:'uJBhwddM', swing:'uM=MdMu=', pond:'wMwwM=Mn',
   spray:'=HuwHdH=', patrol:'wPuwPdn=', rain:'uAwduA=w', trees:'uAnMduwA',
   roof:'nuJhnndd', fast:'Bnnuwndw', chase:'PHwMndP=', sprint:'BwnnPnH=',
@@ -114,7 +114,7 @@ export function course(index:number) {
       item('ball',left+60,y-16)
       slab(left+163,y-98,118,'birdhouse')
       item('toy',left+222,y-118)
-      sign('double',left+86,y,'JUMP TWICE')
+      sign('flight',left+86,y,'Fly up to the birdhouse')
     } else if(n===3){
       slab(left+58,y-44,282,'porch')
       trail(left+81,left+320,y-44,8,0)
@@ -140,6 +140,7 @@ export function course(index:number) {
   checks.push(sign('start',155,y,'MOVE  +  JUMP'))
   rest(353)
   trail(218,328,y,5,6)
+  if(index===0)item('ball',410,y-64)
   world.routes.forEach((route,zone)=>{
     if(zone>0){
       checks.push(sign(['','hydrant','bed','gnome'][zone],x+96,y))

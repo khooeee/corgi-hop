@@ -1,4 +1,4 @@
-import {paintOn,cream,ink,rect} from './art/pixel.ts'
+import {paintOn,cream,ink,rect} from './art/paint.ts'
 import {text} from './art/type.ts'
 import {Run,type Cue} from './play/run.ts'
 import {readBook,saveBook} from './play/saves.ts'
@@ -11,9 +11,21 @@ import {begin,buttons,hit} from './scenes/widgets.ts'
 
 type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'
 const canvas=document.querySelector('canvas')!
-paintOn(canvas.getContext('2d',{alpha:false})!)
+const context=canvas.getContext('2d',{alpha:false})!
+function resize(){
+  // Keep game coordinates independent of the display and browser zoom.
+  const scale=Math.max(2,Math.min(6,Math.ceil(canvas.clientWidth*devicePixelRatio/480)))
+  canvas.width=480*scale
+  canvas.height=270*scale
+  paintOn(context,scale)
+}
+resize()
+window.addEventListener('resize',resize)
+void document.fonts.load('700 100px Fredoka')
 const book=readBook()
 const touch=document.querySelector<HTMLElement>('#touch')!
+const digButton=touch.querySelector('button[data-key="ArrowDown"]')!
+const jumpButton=touch.querySelector('button[data-key="Space"]')!
 const status=document.querySelector<HTMLElement>('#status')!
 const down=new Set<string>(), pressed=new Set<string>()
 const fingers=new Map<number,string>()
@@ -111,7 +123,7 @@ function navigate(code:string){
 
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
-  if(!['KeyA','KeyD','KeyS','KeyR','KeyM','Space','Escape','Enter','Tab','ShiftLeft','ShiftRight'].includes(e.code)
+  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','Space','Escape','Enter','Tab'].includes(e.code)
     && !e.code.startsWith('Arrow'))return
   e.preventDefault()
   if(e.repeat)return
@@ -158,6 +170,14 @@ document.addEventListener('visibilitychange',()=>{
 })
 
 function draw(){
+  const flying=screen==='play' && run.flight>0
+  if(touch.classList.contains('flying')!==flying){
+    touch.classList.toggle('flying',flying)
+    digButton.textContent=flying?'DOWN':'DIG'
+    jumpButton.textContent=flying?'UP':'JUMP'
+    if(screen==='play')status.textContent=flying?
+      'Fly up, down or right. '+Math.ceil(run.flight)+' seconds left.':'Flight ended'
+  }
   begin(focus)
   if(screen==='home')title(book,age,touching)
   if(screen==='levels')map(book,age)
@@ -185,10 +205,10 @@ function frame(now:number){
     if(screen==='play'){
       run.step(dt,{
         dir:Number(down.has('ArrowRight')||down.has('KeyD'))-Number(down.has('ArrowLeft')||down.has('KeyA')),
-        jump:down.has('Space')||down.has('ArrowUp'),
-        press:pressed.has('Space')||pressed.has('ArrowUp'),
+        jump:down.has('Space')||down.has('ArrowUp')||down.has('KeyW'),
+        press:pressed.has('Space')||pressed.has('ArrowUp')||pressed.has('KeyW'),
         dig:pressed.has('ArrowDown')||pressed.has('KeyS'),
-        dash:pressed.has('ShiftLeft')||pressed.has('ShiftRight')
+        descend:down.has('ArrowDown')||down.has('KeyS')
       })
       sinceSave+=dt
       if(run.dirty && sinceSave>.45)store()

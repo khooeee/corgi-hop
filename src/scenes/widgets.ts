@@ -1,5 +1,5 @@
-import {ctx,box,ink,panel,rect,cream,gold,coral,oval,line} from '../art/pixel.ts'
-import {text} from '../art/type.ts'
+import {ctx,box,ink,panel,rect,cream,gold,coral,oval,line,path,ramp} from '../art/paint.ts'
+import {text,measure} from '../art/type.ts'
 
 export type Button={x:number,y:number,w:number,h:number,action:string,label:string}
 export const buttons: Button[]=[]
@@ -8,34 +8,38 @@ export function begin(id:string){
   active=id
   buttons.length=0
 }
+
 export function button(action:string,label:string,cx:number,cy:number,w:number,h=22,primary=false,k=1){
   const x=cx-w/2,y=cy-h/2
   buttons.push({x,y,w,h,action,label})
   const hot=action===active
-  const top=y-Number(hot)*2
-  if(hot) rect(x-4,top-4,w+8,h+10,cream,9)
-  panel(x,top,w,h,primary?gold:hot?'#fffbdc':'#ffe9bd',6)
-  if(primary)box(x+6,top+h-3,w-12,3,'#ffab41')
+  const top=y-Number(hot)*1.5
+  if(hot)rect(x-3,top-3,w+6,h+8,cream,h/2+3)
+  panel(x,top,w,h,primary?gold:'#fff1d7',h/2)
+  const mid=top+h/2
   if(action==='sound'||action==='silent'){
-    rect(cx-7,top+9,6,7,ink,1)
-    for(let j=0;j<5;j++)box(cx-4+j,top+9-j,1,7+j*2,ink)
+    path(cx-8,mid-3,[[cx-5,mid-3],[cx,mid-7],[cx,mid+7],[cx-5,mid+3],[cx-8,mid+3]],ink,ink,.6)
     if(action==='sound'){
-      box(cx+3,top+10,1,5,ink);box(cx+6,top+8,1,9,ink)
-      box(cx+5,top+7,1,1,ink);box(cx+5,top+17,1,1,ink)
+      for(const d of [3,6])path(cx+d,mid-d*.77,[[cx+d*1.7,mid,cx+d,mid+d*.77]],undefined,ink,1.65)
     } else {
-      line(cx+3,top+10,cx+8,top+15,coral,2);line(cx+8,top+10,cx+3,top+15,coral,2)
+      line(cx+3,mid-2.6,cx+8,mid+2.6,coral,2);line(cx+8,mid-2.6,cx+3,mid+2.6,coral,2)
     }
-  } else if(action==='pause'){
-    box(cx-5,top+6,4,12,ink);box(cx+2,top+6,4,12,ink)
-  } else {
+  }else if(action==='pause'){
+    rect(cx-5,top+6,3.8,12,ink,2);rect(cx+1.2,top+6,3.8,12,ink,2)
+  }else {
     const play=action==='play'
-    if(play) for(let i=0;i<9;i++)box(cx-39+i,top+h/2-8+i,2,17-2*i,ink)
-    text(label,cx+(play?9:0),top+h/2-3.5*k,ink,k)
+    const size=h===26?1.58:k
+    const extra=play?10:0
+    if(play){
+      const l=cx-Math.min(measure(label,size),w-36)/2-11
+      path(l,mid-6,[[l+10,mid],[l,mid+6]],ramp(mid-6,mid+6,'#a8492a','#773432'),'#793620',2)
+    }
+    text(label,cx+extra,mid-3.5*size,primary?'#662f28':ink,size,'center',w-12-extra*2)
   }
 }
 
 export function heading(s:string,y:number){
-  text(s,240,y+2,'#b5735d',2);text(s,240,y,ink,2)
+  text(s,240,y+1,'#ecbb88',2);text(s,240,y,ink,2)
 }
 
 export function shade(){
