@@ -1,0 +1,203 @@
+import {paintOn,cream,ink,rect} from './art/pixel.ts'
+import {text} from './art/type.ts'
+import {Run,type Cue} from './play/run.ts'
+import {readBook,saveBook} from './play/saves.ts'
+import {sound,enableAudio} from './sound.ts'
+import {title} from './scenes/title.ts'
+import {map} from './scenes/map.ts'
+import {stage} from './scenes/stage.ts'
+import {finish,help,pause,wardrobe} from './scenes/menus.ts'
+import {begin,buttons,hit} from './scenes/widgets.ts'
+
+type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'
+const canvas=document.querySelector('canvas')!
+paintOn(canvas.getContext('2d',{alpha:false})!)
+const book=readBook()
+const touch=document.querySelector<HTMLElement>('#touch')!
+const status=document.querySelector<HTMLElement>('#status')!
+const down=new Set<string>(), pressed=new Set<string>()
+const fingers=new Map<number,string>()
+let screen:Screen='home', previous:Screen='home', focus='play', run:Run
+let touching=matchMedia('(pointer: coarse)').matches
+let age=0, saved=true, sinceSave=0
+
+function store(){
+  saved=saveBook(book)
+  if(run)run.dirty=false
+  sinceSave=0
+}
+
+function cue(name:Cue|'menu'){
+  if(!book.muted)sound(name)
+}
+
+function clearKeys(){
+  down.clear();pressed.clear();fingers.clear()
+  for(const b of Array.from(touch.children))b.classList.remove('active')
+}
+
+function show(next:Screen){
+  clearKeys()
+  if(next==='help'||next==='outfits')previous=screen
+  screen=next
+  focus={home:'play',levels:'level'+book.last,outfits:'wear'+book.outfit,
+    play:'',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
+  touch.hidden=screen!=='play'||!touching
+  status.textContent=screen==='play'?run.level.world.title:screen
+  store()
+  draw()
+}
+
+function start(id:number,restart=false){
+  run=new Run(id,book,cue,restart)
+  show('play')
+}
+
+function act(action:string){
+  if(action==='silent'||action==='sound'){
+    book.muted=!book.muted
+    focus=book.muted?'silent':'sound'
+    store();cue('menu');draw();return
+  }
+  cue('menu')
+  if(action==='play')start(book.last)
+  else if(action==='pause')show('paused')
+  else if(action==='resume')show('play')
+  else if(action==='restart')start(book.last,true)
+  else if(action==='next')start(book.last+1)
+  else if(action==='back')show(screen==='levels'?'home':previous)
+  else if(action.startsWith('level') && action!=='levels')start(Number(action.slice(5)))
+  else if(action.startsWith('wear')){
+    book.outfit=Number(action.slice(4))
+    focus=action
+    store()
+  }else if(action==='levels'||action==='home'||action==='help'||action==='outfits')show(action)
+}
+
+function navigate(code:string){
+  if(code==='Escape'){
+    if(screen==='play')show('paused')
+    else if(screen==='paused')show('play')
+    else if(screen==='finish')show('levels')
+    else if(screen!=='home')act('back')
+    return
+  }
+  if(screen==='play'){
+    if(code==='KeyR')start(book.last,true)
+    return
+  }
+  if(code==='Space'||code==='Enter'){
+    const selection=buttons.find(b=>b.action===focus)??buttons[0]
+    if(selection)act(selection.action)
+    return
+  }
+  if(!code.startsWith('Arrow') && code!=='Tab')return
+  const n=buttons.length
+  const delta=code==='ArrowLeft'||code==='ArrowUp'?-1:1
+  const idx=buttons.findIndex(b=>b.action===focus)
+  let next=buttons[(idx+delta+n)%n]
+  if(code!=='Tab' && idx!==-1){
+    const here=buttons[idx]
+    const horiz=code==='ArrowLeft'||code==='ArrowRight'
+    let best=Infinity
+    for(const b of buttons){
+      const gap=(horiz?b.x+b.w/2-here.x-here.w/2:b.y+b.h/2-here.y-here.h/2)*delta
+      const offset=Math.abs(horiz?b.y+b.h/2-here.y-here.h/2:b.x+b.w/2-here.x-here.w/2)
+      if(gap>5 && gap+offset*2<best){next=b;best=gap+offset*2}
+    }
+  }
+  if(next){focus=next.action;status.textContent=next.label;cue('menu')}
+}
+
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return
+  if(!['KeyA','KeyD','KeyS','KeyR','KeyM','Space','Escape','Enter','Tab','ShiftLeft','ShiftRight'].includes(e.code)
+    && !e.code.startsWith('Arrow'))return
+  e.preventDefault()
+  if(e.repeat)return
+  enableAudio()
+  if(e.code==='KeyM'){act(book.muted?'silent':'sound');return}
+  down.add(e.code)
+  pressed.add(e.code)
+  navigate(e.code)
+})
+window.addEventListener('keyup',e=>down.delete(e.code))
+canvas.addEventListener('pointermove',e=>{
+  const b=hit(e.clientX,e.clientY)
+  canvas.style.cursor=b?'pointer':'default'
+  if(e.pointerType==='mouse' && b)focus=b.action
+})
+canvas.addEventListener('pointerdown',e=>{
+  e.preventDefault()
+  if(e.pointerType==='touch')touching=true
+  enableAudio()
+  const b=hit(e.clientX,e.clientY)
+  if(b)act(b.action)
+  touch.hidden=screen!=='play'||!touching
+})
+for(const b of Array.from(touch.querySelectorAll('button'))){
+  const k=b.dataset.key!
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault()
+    enableAudio();b.setPointerCapture(e.pointerId)
+    fingers.set(e.pointerId,k)
+    down.add(k);pressed.add(k);b.classList.add('active')
+  })
+  b.addEventListener('lostpointercapture',e=>{
+    fingers.delete(e.pointerId)
+    if(![...fingers.values()].includes(k)){down.delete(k);b.classList.remove('active')}
+  })
+}
+window.addEventListener('blur',()=>{
+  clearKeys()
+  if(screen==='play')show('paused')
+})
+window.addEventListener('pagehide',store)
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && screen==='play')show('paused')
+})
+
+function draw(){
+  begin(focus)
+  if(screen==='home')title(book,age,touching)
+  if(screen==='levels')map(book,age)
+  if(screen==='outfits')wardrobe(book,age)
+  if(screen==='help'){title(book,age,touching);begin(focus);help(touching)}
+  if(screen==='play'||screen==='paused'||screen==='finish'){
+    stage(run,book,touching,screen==='play')
+    if(screen==='paused')pause(run)
+    if(screen==='finish')finish(run,book,age)
+  }
+  if(!saved && screen!=='play'){
+    rect(139,250,202,17,ink,5);text('Progress kept this session only',240,255,cream)
+  }
+}
+
+const dt=1/120
+let last=performance.now(), bank=0
+function frame(now:number){
+  const elapsed=Math.min(.08,(now-last)/1000)
+  last=now
+  age+=elapsed
+  bank+=elapsed
+  while(bank>=dt){
+    bank-=dt
+    if(screen==='play'){
+      run.step(dt,{
+        dir:Number(down.has('ArrowRight')||down.has('KeyD'))-Number(down.has('ArrowLeft')||down.has('KeyA')),
+        jump:down.has('Space')||down.has('ArrowUp'),
+        press:pressed.has('Space')||pressed.has('ArrowUp'),
+        dig:pressed.has('ArrowDown')||pressed.has('KeyS'),
+        dash:pressed.has('ShiftLeft')||pressed.has('ShiftRight')
+      })
+      sinceSave+=dt
+      if(run.dirty && sinceSave>.45)store()
+      if(run.complete)show('finish')
+    }
+    pressed.clear()
+  }
+  draw()
+  requestAnimationFrame(frame)
+}
+draw()
+requestAnimationFrame(frame)
