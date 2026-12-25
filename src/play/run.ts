@@ -1,9 +1,10 @@
 import { course, size, type Platform, type Pickup } from './course.ts'
 import {position, threat} from './motion.ts'
 import {collected, type Book} from './saves.ts'
+import {TreatTrail} from './trail.ts'
 
-export type Input={dir:number, jump:boolean, press:boolean, dig:boolean, descend:boolean}
-export type Cue='jump'|'spring'|'ball'|'dig'|'bone'|'toy'|'cake'|'check'|'fall'|'finish'|'land'
+export type Input={dir:number, jump:boolean, press:boolean, dig:boolean, descend:boolean, bolt:boolean}
+export type Cue='jump'|'spring'|'ball'|'dig'|'bone'|'toy'|'cake'|'check'|'fall'|'finish'|'land'|'upgrade'|'bolt'|'pop'
 type Spark={x:number,y:number,dx:number,dy:number,life:number,color:string}
 const approach=(v:number,target:number,d:number)=>v+Math.min(d,Math.max(-d,target-v))
 const near=(a:number,b:number,amount:number)=>Math.abs(a-b)<amount
@@ -15,7 +16,10 @@ export class Run {
   page
   x=0; y=0; vx=0; vy=0; time=0; face=1; camX=0; camY=0
   lastGround=0; bouncing=false
-  jumpWindow=0; buffer=0; airJump=true; flight=0
+  jumpWindow=0; buffer=0; jumpsUsed=0; flight=0
+  trail:TreatTrail
+  bolt=0; boltWait=0; bubble=false; floating=false
+  pulls:{x:number,y:number,life:number}[]=[]
   dig=0; squash=0; hurt=0; respawn=0; complete=false; area=0
   floor?:Platform
   message=''; banner=0
@@ -28,6 +32,7 @@ export class Run {
   constructor(index:number,book:Book,cue:(s:Cue)=>void, restart=false){
     this.level=course(index)
     this.page=book.levels[index]
+    this.trail=new TreatTrail(book)
     if(restart || this.page.finished) {
       this.page.check=0; this.page.elapsed=0; this.page.finished=false
     }
@@ -46,7 +51,9 @@ export class Run {
     this.camX=Math.max(0,this.x-156); this.camY=this.y-180
     this.floor=this.level.platforms.find(p=>this.y===p.y && this.x>=p.x && this.x<p.x+p.w)
     this.lastGround=this.y; this.bouncing=false; this.finale=false
-    this.jumpWindow=.1; this.flight=this.dig=this.buffer=0; this.airJump=true
+    this.jumpWindow=.1; this.flight=this.dig=this.buffer=this.jumpsUsed=0
+    this.bolt=this.boltWait=0; this.floating=false
+    this.bubble=this.trail.unlocked.has('bubble')
     this.hurt=this.time>0?1:0
     for(const p of this.level.platforms) p.collapse=0
   }
@@ -69,6 +76,11 @@ export class Run {
   step(dt:number,input:Input){
     if(this.complete) return
     this.time+=dt; this.page.elapsed+=dt
+    this.trail.timer=Math.max(0,this.trail.timer-dt)
+    if(this.pulls.length){
+      for(const p of this.pulls)p.life-=dt
+      this.pulls=this.pulls.filter(p=>p.life>0)
+    }
     for(const s of this.sparks){s.life-=dt;s.x+=s.dx*dt;s.y+=s.dy*dt;s.dy+=290*dt}
     this.sparks=this.sparks.filter(s=>s.life>0)
     if(this.respawn>0){
@@ -76,7 +88,7 @@ export class Run {
       if(this.respawn<=0) this.spawn()
       return
     }
-    for(const key of ['banner','dig','hurt','squash','buffer','jumpWindow'] as const)
+    for(const key of ['banner','dig','hurt','squash','buffer','jumpWindow','bolt','boltWait'] as const)
       this[key]=Math.max(0,this[key]-dt)
     const p=this.floor
     if(this.flight>0)this.fly(dt,input)
@@ -111,31 +123,44 @@ export class Run {
     }
   }
 
+  get airJump(){return this.jumpsUsed<(this.trail.unlocked.has('jump')?2:1)}
+
   move(dt:number,input:Input){
     const p=this.floor
     if(p){
-      this.airJump=true
+      this.jumpsUsed=0
       this.jumpWindow=.095
       this.x+=position(p,this.time)-position(p,this.time-dt)
       if(p.kind==='belt') this.x+=dt*36
       if(p.kind==='fragile' && p.collapse>this.time && p.collapse-this.time<2.3) this.floor=undefined
     }
-    if(input.dir) this.face=input.dir
+    if(input.dir && !this.bolt)this.face=input.dir
+    if(input.bolt && !this.boltWait && this.trail.unlocked.has('bolt')){
+      this.bolt=.15; this.boltWait=this.trail.unlocked.has('rainbow')?.6:1.2
+      this.cue('bolt'); this.burst(this.x,this.y-12,'#ffca44',8)
+    }
     const ice=this.level.index===2 && p?.kind==='normal'
-    this.vx=approach(this.vx,input.dir*speed,dt*(ice? (input.dir?365:118) : p?1610:970))
+    if(this.bolt)this.vx=this.face*420
+    else {
+      const v=Math.max(-speed,Math.min(speed,this.vx))
+      this.vx=approach(v,input.dir*speed,dt*(ice? (input.dir?365:118) : p?1610:970))
+    }
     if(input.press) this.buffer=.12
     if(this.buffer && (this.jumpWindow || this.airJump)){
-      if(!this.jumpWindow) this.airJump=false
+      if(!this.jumpWindow)this.jumpsUsed++
       this.bouncing=false
       this.vy=-320
       this.jumpWindow=this.buffer=this.dig=0; this.floor=undefined
-      this.cue('jump'); this.burst(this.x,this.y,'#ffffdf',3)
+      this.cue('jump')
+      if(this.jumpsUsed===2)this.burst(this.x,this.y,'#8fefff',9)
+      else this.burst(this.x,this.y,'#ffffdf',3)
     }
     if(!input.jump && !this.bouncing && this.vy < -151) this.vy=-151
     if(input.dig && this.floor && !this.dig){
       this.dig=.38; this.cue('dig'); this.burst(this.x,this.y,'#d38558',8)
     }
-    this.vy=Math.min(this.vy+dt*764,490)
+    this.floating=input.jump && this.jumpsUsed===2 && this.vy>=0 && this.trail.unlocked.has('cloud')
+    this.vy=Math.min(this.vy+dt*764,this.floating?78:490)
   }
 
   land(old:number,prev?:Platform){
@@ -145,7 +170,7 @@ export class Run {
       if(p.collapse>this.time && p.collapse-this.time<2.3) continue
       const left=position(p,this.time)
       if(this.x+size/2<=left || this.x-size/2>=left+p.w) continue
-      this.y=this.lastGround=p.y; this.floor=p; this.airJump=true; this.bouncing=false
+      this.y=this.lastGround=p.y; this.floor=p; this.jumpsUsed=0; this.bouncing=this.floating=false
       if(!prev && this.vy>80){
         this.squash=.11; this.burst(this.x,this.y,'#fff2cc',4)
         if(this.vy>390) this.cue('land')
@@ -159,14 +184,29 @@ export class Run {
     }
   }
 
+  biscuit(p:Pickup){
+    if(this.trail.unlocked.has('magnet'))this.pulls.push({x:p.x,y:p.y,life:.16})
+    const reward=this.trail.collect()
+    if(!reward)return
+    if(reward.id==='bubble')this.bubble=true
+    this.cue('upgrade')
+    this.burst(this.x,this.y-14,'#ffca44',7)
+    this.burst(this.x,this.y-14,'#ff96b9',8)
+    this.burst(this.x,this.y-14,'#94f6fb',9)
+  }
+
   collect(){
     for(const a of this.level.hazards){
       if(this.hurt || Math.abs(a.platform.x+a.platform.w/2-this.x)>125) continue
       const h=threat(a,this.time)
       if(h.active && near(h.x,this.x,(size+h.w)/2) && near(h.y,this.y-12,(size+h.h)/2)){
-        this.fail(); return
+        if(!this.bubble){this.fail();return}
+        this.bubble=false; this.hurt=1; this.cue('pop')
+        this.burst(this.x,this.y-12,'#a8efff',12)
+        this.say('Bubble popped!')
       }
     }
+    const magnet=this.trail.unlocked.has('magnet')
     for(const p of this.level.items){
       const touching=near(this.x,p.x,23) && near(this.y-12,p.y,22)
       const ready=p.kind==='ball'?this.balls.get(p):undefined
@@ -175,23 +215,26 @@ export class Run {
         if(!touching && this.time>=ready)this.balls.delete(p)
         continue
       }
-      if(!touching || this.taken.has(p))continue
+      const attracted=magnet && p.kind==='bone' && (this.x-p.x)**2+(this.y-12-p.y)**2<62**2
+      if(!(touching || attracted) || this.taken.has(p))continue
       if(p.buried && !this.dig) continue
       if(p.kind==='ball'){
         this.flight=flightSeconds
         this.balls.set(p,this.time+flightSeconds)
-        this.vy=this.jumpWindow=this.buffer=this.dig=0
-        this.bouncing=false
+        this.vx=this.vy=this.jumpWindow=this.buffer=this.dig=this.bolt=0
+        this.bouncing=this.floating=false
       } else {
         this.taken.add(p)
         const ids=collected(this.page,p.kind)
         ids.push(p.id); this.dirty=true
-        if(p.kind!=='bone') this.say(p.kind==='toy'?'LOST TOY  '+ids.length+'/5':'CROWN CUPCAKE  '+ids.length+'/3')
+        if(p.kind==='bone')this.biscuit(p)
+        else this.say(p.kind==='toy'?'LOST TOY  '+ids.length+'/5':'CROWN CUPCAKE  '+ids.length+'/3')
       }
       this.cue(p.kind);this.burst(p.x,p.y,'#fff7a8',p.kind==='bone'?4:12)
     }
     const next=this.level.checks[this.area+1]
     if(next && this.x>=next.x-10 && (this.floor || this.flight>0)){
+      this.bubble=this.trail.unlocked.has('bubble')
       this.page.check=++this.area; this.dirty=true;this.cue('check')
       this.say('CHECKPOINT  '+this.level.world.areas[this.area])
     }
@@ -210,11 +253,14 @@ export class Run {
   camera(dt:number){
     const target=this.x-(this.face>0?132:332)
     this.camX=Math.min(this.level.width-480,Math.max(0,this.camX+(target-this.camX)*dt*5.4))
-    // Leave normal jumps alone and reveal the path down from high routes.
+    // Start following high leaps early enough for the ears to clear the HUD.
     const height=this.y-this.camY
-    if(this.floor || height<72 || height>197){
-      const dest=this.y-(this.floor?180:height<72?72:197)
+    const meter=this.flight>0 || this.trail.unlocked.has('bolt')
+    const ceiling=90+(meter?Math.max(0,Math.min(25,143-(this.x-this.camX))):0)
+    if(this.floor || height<ceiling || height>197){
+      const dest=this.y-(this.floor?180:height<ceiling?ceiling:197)
       this.camY+=(Math.min(dest,this.lastGround-90)-this.camY)*dt*9
+      this.camY=Math.min(this.camY,this.y-ceiling+20)
     }
   }
 }

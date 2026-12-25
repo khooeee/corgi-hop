@@ -1,4 +1,4 @@
-import {across,ctx,glow,line,orb,oval,path,place,ramp,rect} from './paint.ts'
+import {across,ctx,glow,line,orb,oval,path,place,ramp,rect,sparkle} from './paint.ts'
 
 const edge='#90421f', brown='#3b1e10', white='#ffffef'
 const fur='#da914e', honey='#fde496', rust='#b86228'
@@ -25,19 +25,21 @@ function paw(x:number,y:number,tilt:number){
   })
 }
 
-function eye(x:number,blink:number){
+function eye(x:number,blink:number,cute:boolean){
   place(x,-14.35,()=>{
+    if(cute)ctx.scale(1.33,1.28)
     oval(0,-.25,2.65,3.1,'#9b4b1e44')
     ctx.scale(1,1-.89*blink)
     oval(0,0,2.26,2.72,ramp(-3,2.8,'#241725','#271722','#734330'),0,brown,.32)
     oval(.1,-.4,1.88,2.12,'#251721')
     oval(-.72,-1.26,.81,.86,'#fff')
-    oval(.89,.92,.38,.38,'#ffeec4')
+    if(cute)sparkle(.85,.75,1.18,'#ffbddb')
+    else oval(.89,.92,.38,.38,'#ffeec4')
   })
 }
 
-function face(t:number,panting:boolean,blink:number,look:number){
-  const blush='#ff8669'
+function face(t:number,panting:boolean,blink:number,look:number,cute:boolean){
+  const blush=cute?'#ff4285':'#ff8669'
   // Soft, slightly squared cheeks keep the silhouette close to the collision box.
   path(0,-25.2,[[9,-25.2,12.6,-23.4,13.1,-14.5],[14.4,-4.4,9.3,-3.1,0,-3.1],
     [-9.3,-3.1,-14.4,-4.4,-13.1,-14.5],[-12.6,-23.4,-9,-25.2,0,-25.2]],
@@ -50,7 +52,7 @@ function face(t:number,panting:boolean,blink:number,look:number){
   for(const d of [-1,1]){
     oval(6.8*d,-19.45,2,.98,glow(6.1*d,-20.3,3,white,'#ffeab0','#efab5b'),.25*d)
     oval(9*d,-11.25,3.27,1.8,glow(9*d,-11.3,2.9,blush+'af',blush+'00'))
-    eye(6.57*d+look,blink)
+    eye(6.57*d+look,blink,cute)
   }
   place(look,-10.25,()=>{
     const open=1.4+.28*Math.sin(t*6)+(panting?1.55:.35)
@@ -95,9 +97,9 @@ function accessory(id:number){
 }
 
 export function corgi(x:number,y:number,time:number,style:{
-  scale?:number,face?:number,outfit?:number,running?:boolean,air?:boolean,land?:boolean,dig?:boolean,happy?:boolean
+  scale?:number,face?:number,outfit?:number,running?:boolean,air?:boolean,land?:boolean,dig?:boolean,happy?:boolean,cute?:boolean
 }={}){
-  const {scale=1,face:dir=1,outfit=0,running,air,land,dig,happy}=style
+  const {scale=1,face:dir=1,outfit=0,running,air,land,dig,happy,cute=false}=style
   const stride=Math.sin(time*21)
   const bob=air?0:dig?1.4*stride-1.6:running?1.5*Math.abs(stride):.36*Math.sin(time*3)
   const blink=dig?1:Math.max(0,1-Math.abs((time%3.48)-.22)*11)
@@ -118,7 +120,7 @@ export function corgi(x:number,y:number,time:number,style:{
     place(0,-bob,()=>{
       ctx.rotate(running?.035*stride:Math.sin(time*2.1)*.018)
       for(const d of [-1,1]) place(0,0,()=>ear((air?.14:0)+Math.sin(time*4+d)*.033+stride*(running?.08:0)),1,d<0)
-      face(time,!!(running||happy),blink,running?.72:0)
+      face(time,!!(running||happy),blink,running?.72:0,cute)
       accessory(outfit)
     })
   },scale,dir<0)

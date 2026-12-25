@@ -19,15 +19,18 @@
   button.active {background:#ffbc41cc}
   #touch.flying button {border-color:#c7f464}
   #touch.flying button:first-child {visibility:hidden}
-  button:nth-child(3) {margin-left:auto}
+  button:nth-child(2) {margin-right:auto}
+  button[data-key="KeyX"] {border-color:#ffdc6b; color:#fff0a1}
+  button:disabled {opacity:.55}
   #status {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   @media (orientation:portrait) {#touch {bottom:-40%; gap:2%} button {width:17%;font-size:4vw}}
 </style>
 <main>
-  <canvas width="1440" height="810" aria-label="Corgi Hop. Move with arrows, Space twice to double jump, Down to dig. With a tennis ball fly up, down or right for five seconds. Escape to pause. Use arrows and Enter for menus."></canvas>
+  <canvas width="1440" height="810" aria-label="Corgi Hop. Move with arrows, Space twice to double jump, Down to dig. U opens Treat Trail upgrades. X to Bolt once unlocked. With a tennis ball fly up, down or right for five seconds. Escape to pause. Use arrows and Enter for menus."></canvas>
   <div id="touch" hidden>
     <button data-key="ArrowLeft" aria-label="Move left">◀</button>
     <button data-key="ArrowRight" aria-label="Move right">▶</button>
+    <button data-key="KeyX" hidden>BOLT</button>
     <button data-key="ArrowDown">DIG</button>
     <button data-key="Space">JUMP</button>
   </div>
