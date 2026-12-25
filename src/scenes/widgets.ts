@@ -24,6 +24,17 @@ export function button(action:string,label:string,cx:number,cy:number,w:number,h
     } else {
       line(cx+3,mid-2.6,cx+8,mid+2.6,coral,2);line(cx+8,mid-2.6,cx+3,mid+2.6,coral,2)
     }
+  }else if(action==='music'||action==='noMusic'){
+    for(const d of [-4,4]){
+      const y=mid+3-d*.25
+      oval(cx+d-1.6,y,3,2.35,ink,-.38)
+      line(cx+d+1,y,cx+d+1,y-8.5,ink,1.5)
+    }
+    line(cx-3,mid-4.5,cx+5,mid-6.5,ink,2.6)
+    if(action==='noMusic'){
+      line(cx-6,mid-6,cx+6,mid+6,cream,3.6)
+      line(cx-6,mid-6,cx+6,mid+6,coral,2.1)
+    }
   }else if(action==='pause'){
     rect(cx-5,top+6,3.8,12,ink,2);rect(cx+1.2,top+6,3.8,12,ink,2)
   }else {
@@ -36,6 +47,10 @@ export function button(action:string,label:string,cx:number,cy:number,w:number,h
     }
     text(label,cx+extra,mid-3.5*size,primary?'#662f28':ink,size,'center',w-12-extra*2)
   }
+}
+
+export function musicButton(off:boolean,x:number,y:number){
+  button(off?'noMusic':'music',off?'Turn music on':'Turn music off',x,y,24,24)
 }
 
 export function heading(s:string,y:number){

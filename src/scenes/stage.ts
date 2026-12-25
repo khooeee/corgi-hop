@@ -13,28 +13,29 @@ import {measure,text} from '../art/type.ts'
 import {position} from '../play/motion.ts'
 import {flightSeconds,type Run} from '../play/run.ts'
 import type {Book} from '../play/saves.ts'
-import {button,buttons} from './widgets.ts'
+import {button,buttons,musicButton} from './widgets.ts'
 
 function hud(r:Run,book:Book,touch:boolean){
   const {world,index}=r.level
-  rect(7,7,142,27,ink+'ef',9)
-  text((index+1)+'  '+world.title,15,12,cream,1,'left',126)
-  box(15,25,126,3,'#725574')
-  box(15,25,126*r.x/r.level.goal.x,3,'#9bdf67')
-  for(const a of r.level.checks)box(15+126*a.x/r.level.goal.x,23,2,7,gold)
+  rect(7,7,132,27,ink+'ef',9)
+  text((index+1)+'  '+world.title,15,12,cream,1,'left',116)
+  box(15,25,116,3,'#725574')
+  box(15,25,116*r.x/r.level.goal.x,3,'#9bdf67')
+  for(const a of r.level.checks)box(15+116*a.x/r.level.goal.x,23,2,7,gold)
   const {next,total,notice,timer}=r.trail
-  buttons.push({x:155,y:7,w:145,h:27,action:'trail',label:'Treat Trail'})
-  rect(155,7,145,27,ink+'ef',9,gold,.85)
-  goodie('bone',168,20)
-  text(next?.name??'All unlocked',180,12,gold,1,'left',71)
-  text(next?total+'/'+next.at:String(total),292,12,cream,1,'right',39)
-  rect(180,25,112,3.2,'#725574')
-  rect(180,25,112*(next?total/next.at:1),3.2,gold)
-  rect(306,7,98,27,ink+'ef',9)
-  goodie('toy',319,20);text(r.page.toy.length+'/5',340,17,cream)
-  goodie('cake',367,20);text(r.page.cake.length+'/3',387,17,cream)
-  button('pause','Pause',425,19,24,24)
-  button(book.muted?'silent':'sound',book.muted?'Unmute':'Mute',458,19,24,24)
+  buttons.push({x:145,y:7,w:136,h:27,action:'trail',label:'Treat Trail'})
+  rect(145,7,136,27,ink+'ef',9,gold,.85)
+  goodie('bone',158,20)
+  text(next?.name??'All unlocked',170,12,gold,1,'left',65)
+  text(next?total+'/'+next.at:String(total),273,12,cream,1,'right',36)
+  rect(170,25,103,3.2,'#725574')
+  rect(170,25,103*(next?total/next.at:1),3.2,gold)
+  rect(287,7,94,27,ink+'ef',9)
+  goodie('toy',300,20);text(r.page.toy.length+'/5',321,17,cream)
+  goodie('cake',346,20);text(r.page.cake.length+'/3',366,17,cream)
+  button('pause','Pause',400,19,24,24)
+  musicButton(book.musicOff,430,19)
+  button(book.muted?'silent':'sound',book.muted?'Unmute':'Mute',460,19,24,24)
   if(r.flight>0){
     const tint=r.flight<=2?gold:'#c7f464'
     rect(7,38,91,24,ink,9)

@@ -19,10 +19,15 @@ Open **Corgi Hop.html** in a modern browser. The game runs offline. From a sourc
 | Fly with a tennis ball | Up, down and right arrows or W, S and D. Release to hover. |
 | Pause or resume | Escape |
 | Restart level | R |
-| Toggle sound | M |
+| Toggle music | B or the music notes |
+| Mute or unmute all sound | M or the speaker |
 | Choose in menus | Arrows and Enter or click |
 
 Touch controls appear on touch devices. Play in landscape for a larger view.
+
+## Music
+
+**Biscuit Bounce** is a 96-second instrumental loop with marimba, clarinet, plucked strings and light drums. It starts when you play a level, pauses when you leave the action and picks up where it left off. Tap the notes in the top right to keep just the game effects. Your music preference is saved alongside your progress.
 
 ## Treat Trail
 
@@ -49,4 +54,4 @@ Your checkpoints, collections and outfit stay in this browser when local storage
 
 Run `npm run check` for TypeScript, unit tests and the offline build. Run `npm run cover` to redraw the cover art with the same high-resolution drawing code used in the game. No runtime dependencies or network requests are required.
 
-The game embeds the Fredoka typeface and its SIL Open Font License. The tennis ball uses a short toy squeak generated with Sound, trimmed and converted to mono. The other effects use Web Audio.
+The game embeds the Fredoka typeface and its SIL Open Font License. Biscuit Bounce was generated with Sound, trimmed to 48 bars and leveled for playback. The tennis ball uses a short toy squeak generated with Sound, trimmed and converted to mono. The other effects use Web Audio.

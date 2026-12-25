@@ -6,7 +6,7 @@ import {logo} from '../art/logo.ts'
 import {scenery} from '../art/scenery.ts'
 import {butterfly,flower} from '../art/garden.ts'
 import {soil} from '../art/terrain.ts'
-import {button} from './widgets.ts'
+import {button,musicButton} from './widgets.ts'
 import type {Book} from '../play/saves.ts'
 
 export function title(book:Book,t:number,touch:boolean,cute=false){
@@ -31,7 +31,8 @@ export function title(book:Book,t:number,touch:boolean,cute=false){
   button('levels','Levels',114,220,96,26,false,2)
   button('outfits','Outfits',366,220,100,26,false,2)
   button('trail','Treat Trail',51,20,82,20,false,1.22)
-  button('help','?',424,23,24,24,false,1.55)
+  button('help','?',391,23,24,24,false,1.55)
+  musicButton(book.musicOff,424,23)
   button(book.muted?'silent':'sound',book.muted?'Unmute':'Mute',457,23,24,24)
   rect(152,247,176,16,ink+'ae',8)
   text(touch?'Tap Play to start':'Arrows to choose  /  Enter to start',240,251.5,cream,.93)

@@ -37,14 +37,16 @@ export function help(touch:boolean){
   heading('How to play',33)
   const lines=touch?[
     ['Arrows','Move left or right'],['Jump','Hold to leap higher'],['Double jump','Tap Jump again in midair'],
-    ['Dig','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['Treat Trail','Tap the biscuit meter for upgrades']
+    ['Dig','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['Treat Trail','Tap the biscuit meter for upgrades'],
+    ['Music','Tap the notes to toggle music']
   ]:[
     ['A D / Arrows','Move left or right'],['Space / Up','Hold to leap higher'],['Double jump','Press jump again in midair'],
-    ['S / Down','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['R / Esc','Restart / Pause']
+    ['S / Down','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['R / Esc','Restart / Pause'],
+    ['B / M','Toggle music / Mute all sound']
   ]
   lines.forEach(([a,b],i)=>{
-    text(a,81,62+i*16,'#a94b39',1,'left')
-    text(b,196,62+i*16,ink,1,'left',205)
+    text(a,81,57+i*14,'#a94b39',1,'left')
+    text(b,196,57+i*14,ink,1,'left',205)
   })
   rect(76,158,328,61,'#f0dab0',6)
   goodie('bone',93,170);goodie('toy',93,188);goodie('cake',93,207)

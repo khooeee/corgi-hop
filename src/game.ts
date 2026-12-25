@@ -4,7 +4,7 @@ import {Run,type Cue} from './play/run.ts'
 import {TreatTrail,tip} from './play/trail.ts'
 import {trailMenu} from './scenes/trail.ts'
 import {readBook,saveBook} from './play/saves.ts'
-import {sound,enableAudio} from './sound.ts'
+import {sound,enableAudio,playMusic} from './sound.ts'
 import {title} from './scenes/title.ts'
 import {map} from './scenes/map.ts'
 import {stage} from './scenes/stage.ts'
@@ -56,10 +56,15 @@ function clearKeys(){
   for(const b of Array.from(touch.children))b.classList.remove('active')
 }
 
+function syncMusic(){
+  playMusic(screen==='play' && !document.hidden && !book.muted && !book.musicOff)
+}
+
 function show(next:Screen){
   clearKeys()
   if(next==='help'||next==='outfits'||next==='trail')previous=screen
   screen=next
+  syncMusic()
   focus={home:'play',levels:'level'+book.last,outfits:'wear'+book.outfit,
     play:'',trail:'back',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
   touch.hidden=screen!=='play'||!touching
@@ -77,9 +82,17 @@ function start(id:number,restart=false){
 }
 
 function act(action:string){
-  if(action==='silent'||action==='sound'){
-    book.muted=!book.muted
-    focus=book.muted?'silent':'sound'
+  if(action==='music'||action==='noMusic'||action==='silent'||action==='sound'){
+    if(action==='music'||action==='noMusic'){
+      book.musicOff=!book.musicOff
+      if(focus===action)focus=book.musicOff?'noMusic':'music'
+      status.textContent=book.musicOff?'Music off':book.muted?'Music on. All sound muted.':'Music on'
+    }else{
+      book.muted=!book.muted
+      if(focus===action)focus=book.muted?'silent':'sound'
+      status.textContent=book.muted?'All sound muted':'Sound on'
+    }
+    syncMusic()
     store();cue('menu');draw();return
   }
   cue('menu')
@@ -139,12 +152,13 @@ function navigate(code:string){
 
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
-  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','KeyX','KeyU','Space','Escape','Enter','Tab'].includes(e.code)
+  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','KeyB','KeyX','KeyU','Space','Escape','Enter','Tab'].includes(e.code)
     && !e.code.startsWith('Arrow'))return
   e.preventDefault()
   if(e.repeat)return
   enableAudio()
   if(e.code==='KeyM'){act(book.muted?'silent':'sound');return}
+  if(e.code==='KeyB'){act(book.musicOff?'noMusic':'music');return}
   down.add(e.code)
   pressed.add(e.code)
   navigate(e.code)
