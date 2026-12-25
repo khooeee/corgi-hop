@@ -14,6 +14,8 @@ Open **Corgi Hop.html** in a modern browser. The game runs offline. From a sourc
 | Jump | Space, W or up, hold to jump higher |
 | Dig at sparkling soil | S or down |
 | Double jump | Press jump a second time in midair, once per leap |
+| Open or close Treat Trail | U or click the biscuit meter |
+| Bolt after 12 biscuits | X to dash in the direction you face |
 | Fly with a tennis ball | Up, down and right arrows or W, S and D. Release to hover. |
 | Pause or resume | Escape |
 | Restart level | R |
@@ -21,6 +23,21 @@ Open **Corgi Hop.html** in a modern browser. The game runs offline. From a sourc
 | Choose in menus | Arrows and Enter or click |
 
 Touch controls appear on touch devices. Play in landscape for a larger view.
+
+## Treat Trail
+
+Biscuits across all six levels count toward permanent upgrades. The biscuit meter shows your total and the next reward. Open **Treat Trail** from the title screen, the pause menu or the meter to see every upgrade. On a touch screen, tap **Bolt** to dash once it unlocks.
+
+| Biscuits | Upgrade | What you get |
+| ---: | --- | --- |
+| 5 | Double Jump+ | Press jump a third time before landing. The first two jumps are always available. |
+| 12 | Bolt | Dash on the ground or in the air. Watch the timer to see when you can dash again. |
+| 25 | XXXXXXXtra Cute | Bigger sparkly eyes, pink cheeks and floating hearts with any outfit. |
+| 50 | Treat Magnet | Nearby biscuits fly straight to you. |
+| 100 | Bubble Guard | Block one hit from a hazard. Each checkpoint or retry restores the bubble. Watch out for pits! |
+| 200 | Super Sniffer | A pointer guides you to nearby toys and cupcakes. Dig for buried toys. |
+| 350 | Cloud Paws | Hold the third jump to float down. Release to drop normally. |
+| 600 | Rainbow Rush | Leave a rainbow trail and recharge Bolt twice as fast. |
 
 ## Finding everything
 

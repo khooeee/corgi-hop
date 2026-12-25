@@ -6,12 +6,14 @@ import {goodie} from '../art/goodies.ts'
 import {marker} from '../art/markers.ts'
 import {corgi} from '../art/corgi.ts'
 import {wings} from '../art/wings.ts'
+import {badge,powers,sniff} from '../art/powers.ts'
+import {tip} from '../play/trail.ts'
 import {box,ctx,rect,place,ink,cream,gold,coral,sparkle,shadow} from '../art/paint.ts'
 import {measure,text} from '../art/type.ts'
 import {position} from '../play/motion.ts'
 import {flightSeconds,type Run} from '../play/run.ts'
 import type {Book} from '../play/saves.ts'
-import {button} from './widgets.ts'
+import {button,buttons} from './widgets.ts'
 
 function hud(r:Run,book:Book,touch:boolean){
   const {world,index}=r.level
@@ -20,11 +22,17 @@ function hud(r:Run,book:Book,touch:boolean){
   box(15,25,126,3,'#725574')
   box(15,25,126*r.x/r.level.goal.x,3,'#9bdf67')
   for(const a of r.level.checks)box(15+126*a.x/r.level.goal.x,23,2,7,gold)
-  rect(213,7,190,24,ink+'ef',12)
-  goodie('bone',227,19)
-  text(String(r.page.bone.length),240,16,cream,1,'left')
-  goodie('toy',285,19);text(r.page.toy.length+'/5',308,16,cream)
-  goodie('cake',351,19);text(r.page.cake.length+'/3',377,16,cream)
+  const {next,total,notice,timer}=r.trail
+  buttons.push({x:155,y:7,w:145,h:27,action:'trail',label:'Treat Trail'})
+  rect(155,7,145,27,ink+'ef',9,gold,.85)
+  goodie('bone',168,20)
+  text(next?.name??'All unlocked',180,12,gold,1,'left',71)
+  text(next?total+'/'+next.at:String(total),292,12,cream,1,'right',39)
+  rect(180,25,112,3.2,'#725574')
+  rect(180,25,112*(next?total/next.at:1),3.2,gold)
+  rect(306,7,98,27,ink+'ef',9)
+  goodie('toy',319,20);text(r.page.toy.length+'/5',340,17,cream)
+  goodie('cake',367,20);text(r.page.cake.length+'/3',387,17,cream)
   button('pause','Pause',425,19,24,24)
   button(book.muted?'silent':'sound',book.muted?'Unmute':'Mute',458,19,24,24)
   if(r.flight>0){
@@ -35,14 +43,28 @@ function hud(r:Run,book:Book,touch:boolean){
     text(Math.ceil(r.flight)+'s',88,42,tint,1.24,'right')
     rect(32,54,56,3.5,'#725574')
     rect(32,54,56*r.flight/flightSeconds,3.5,tint)
+  }else if(r.trail.unlocked.has('bolt')){
+    rect(7,38,70,21,ink+'ef',10)
+    badge('bolt',18,48.5,.82)
+    const label=r.boltWait?(Math.ceil(r.boltWait*10)/10).toFixed(1)+'s':touch?'Bolt':'X  Bolt'
+    text(label,51,45,r.boltWait?cream:gold)
   }
-  if(r.banner){
+  const y=r.y-r.camY<110?173:40
+  if(notice && timer){
+    rect(120,y,240,32,ink+'f5',12,gold,1)
+    badge(notice.id,138,y+16,1.03)
+    text(notice.name+' unlocked!',252,y+5,gold,1.16)
+    text(tip(notice,touch),252,y+19,cream,1,'center',201)
+  }else if(r.banner){
     const w=measure(r.message)+24
-    rect(240-w/2,44,w,20,ink+'e6',10)
-    text(r.message,240,50,gold)
+    rect(240-w/2,y,w,20,ink+'e6',10)
+    text(r.message,240,y+6,gold)
   }
   let prompt=''
-  if(r.x<478 && r.area===0)prompt=touch?'Tap Jump twice to double jump':'Move with arrows   /   Press Space twice to double jump'
+  if(r.x<478 && r.area===0){
+    if(r.trail.unlocked.has('jump'))prompt=touch?'Tap Jump three times':'Move with arrows   /   Press Space up to three times'
+    else prompt=touch?'Tap Jump twice to double jump':'Move with arrows   /   Press Space twice to double jump'
+  }
   const clue=r.level.signs.find(s=>s.text && Math.abs(s.x-r.x)<148 && s.kind!=='start')
   if(clue && (clue.kind!=='dig'||!r.page.toy.includes(1)))prompt=clue.kind==='dig' && touch?'DIG AT THE SPARKLE':clue.text
   if(r.flight>0)prompt=touch?'Fly up, down or right':'Fly with Up, Down and Right'
@@ -82,6 +104,8 @@ export function stage(r:Run,book:Book,touch:boolean,playing:boolean){
     }
     if(r.respawn<=0){
       if(r.floor)shadow(r.x,r.y+1,20,3.8)
+      if(playing)sniff(r)
+      powers(r)
       if(r.flight>0)wings(r.x,r.y,t)
       if(r.hurt>0){
         ctx.save()
@@ -93,7 +117,7 @@ export function stage(r:Run,book:Book,touch:boolean,playing:boolean){
         ctx.restore()
       }
       corgi(r.x,r.y,t,{face:r.face,outfit:book.outfit,running:!r.flight && Math.abs(r.vx)>12,air:!r.floor,
-        land:r.squash>0,dig:!!r.dig})
+        land:r.squash>0,dig:!!r.dig,cute:r.trail.unlocked.has('cute')})
     }
     for(const s of r.sparks) sparkle(s.x,s.y,Math.ceil(s.life*7),s.color)
   })

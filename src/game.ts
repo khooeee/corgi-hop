@@ -1,6 +1,8 @@
 import {paintOn,cream,ink,rect} from './art/paint.ts'
 import {text} from './art/type.ts'
 import {Run,type Cue} from './play/run.ts'
+import {TreatTrail,tip} from './play/trail.ts'
+import {trailMenu} from './scenes/trail.ts'
 import {readBook,saveBook} from './play/saves.ts'
 import {sound,enableAudio} from './sound.ts'
 import {title} from './scenes/title.ts'
@@ -9,7 +11,7 @@ import {stage} from './scenes/stage.ts'
 import {finish,help,pause,wardrobe} from './scenes/menus.ts'
 import {begin,buttons,hit} from './scenes/widgets.ts'
 
-type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'
+type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'|'trail'
 const canvas=document.querySelector('canvas')!
 const context=canvas.getContext('2d',{alpha:false})!
 function resize(){
@@ -23,7 +25,9 @@ resize()
 window.addEventListener('resize',resize)
 void document.fonts.load('700 100px Fredoka')
 const book=readBook()
+const savedTrail=new TreatTrail(book)
 const touch=document.querySelector<HTMLElement>('#touch')!
+const boltButton=touch.querySelector<HTMLButtonElement>('button[data-key="KeyX"]')!
 const digButton=touch.querySelector('button[data-key="ArrowDown"]')!
 const jumpButton=touch.querySelector('button[data-key="Space"]')!
 const status=document.querySelector<HTMLElement>('#status')!
@@ -40,6 +44,10 @@ function store(){
 }
 
 function cue(name:Cue|'menu'){
+  if(name==='upgrade' && run.trail.notice){
+    const u=run.trail.notice
+    status.textContent=u.name+' unlocked! '+tip(u,touching)
+  }
   if(!book.muted)sound(name)
 }
 
@@ -50,12 +58,15 @@ function clearKeys(){
 
 function show(next:Screen){
   clearKeys()
-  if(next==='help'||next==='outfits')previous=screen
+  if(next==='help'||next==='outfits'||next==='trail')previous=screen
   screen=next
   focus={home:'play',levels:'level'+book.last,outfits:'wear'+book.outfit,
-    play:'',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
+    play:'',trail:'back',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
   touch.hidden=screen!=='play'||!touching
-  status.textContent=screen==='play'?run.level.world.title:screen
+  if(screen==='trail'){
+    const {total,next}=run?.trail??savedTrail
+    status.textContent=total+' treats. '+(next?(next.at-total)+' more for '+next.name:'All upgrades unlocked!')
+  }else status.textContent=screen==='play'?run.level.world.title:screen
   store()
   draw()
 }
@@ -83,10 +94,15 @@ function act(action:string){
     book.outfit=Number(action.slice(4))
     focus=action
     store()
-  }else if(action==='levels'||action==='home'||action==='help'||action==='outfits')show(action)
+  }else if(action==='levels'||action==='home'||action==='help'||action==='outfits'||action==='trail')show(action)
 }
 
 function navigate(code:string){
+  if(code==='KeyU'){
+    if(screen==='trail')act('back')
+    else if(screen==='home'||screen==='play'||screen==='paused')act('trail')
+    return
+  }
   if(code==='Escape'){
     if(screen==='play')show('paused')
     else if(screen==='paused')show('play')
@@ -123,7 +139,7 @@ function navigate(code:string){
 
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
-  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','Space','Escape','Enter','Tab'].includes(e.code)
+  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','KeyX','KeyU','Space','Escape','Enter','Tab'].includes(e.code)
     && !e.code.startsWith('Arrow'))return
   e.preventDefault()
   if(e.repeat)return
@@ -170,7 +186,13 @@ document.addEventListener('visibilitychange',()=>{
 })
 
 function draw(){
+  const trail=run?.trail??savedTrail
   const flying=screen==='play' && run.flight>0
+  if(touching && screen==='play'){
+    const hide=flying || !trail.unlocked.has('bolt')
+    if(boltButton.hidden!==hide)boltButton.hidden=hide
+    if(boltButton.disabled!==(run.boltWait>0))boltButton.disabled=run.boltWait>0
+  }
   if(touch.classList.contains('flying')!==flying){
     touch.classList.toggle('flying',flying)
     digButton.textContent=flying?'DOWN':'DIG'
@@ -179,10 +201,12 @@ function draw(){
       'Fly up, down or right. '+Math.ceil(run.flight)+' seconds left.':'Flight ended'
   }
   begin(focus)
-  if(screen==='home')title(book,age,touching)
+  const cute=trail.unlocked.has('cute')
+  if(screen==='home')title(book,age,touching,cute)
+  if(screen==='trail')trailMenu(trail,age,touching)
   if(screen==='levels')map(book,age)
-  if(screen==='outfits')wardrobe(book,age)
-  if(screen==='help'){title(book,age,touching);begin(focus);help(touching)}
+  if(screen==='outfits')wardrobe(book,age,cute)
+  if(screen==='help'){title(book,age,touching,cute);begin(focus);help(touching)}
   if(screen==='play'||screen==='paused'||screen==='finish'){
     stage(run,book,touching,screen==='play')
     if(screen==='paused')pause(run)
@@ -208,6 +232,7 @@ function frame(now:number){
         jump:down.has('Space')||down.has('ArrowUp')||down.has('KeyW'),
         press:pressed.has('Space')||pressed.has('ArrowUp')||pressed.has('KeyW'),
         dig:pressed.has('ArrowDown')||pressed.has('KeyS'),
+        bolt:pressed.has('KeyX'),
         descend:down.has('ArrowDown')||down.has('KeyS')
       })
       sinceSave+=dt
