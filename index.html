@@ -5,22 +5,24 @@
 <meta name="theme-color" content="#221d36">
 <title>Corgi Hop</title>
 <style>
+  /* font license */
+  @font-face {font-family:Fredoka; font-weight:700; src:url(data:font/woff2;base64,FREDOKA_DATA) format("woff2")}
   * {box-sizing:border-box}
-  body {margin:0; background:#221d36; color:#fffbdb; display:grid; place-items:center; height:100dvh;
-    font-family:monospace; user-select:none; -webkit-user-select:none; touch-action:none; overflow:hidden}
+  body {margin:0; background:#291f34; color:#fffbdb; display:grid; place-items:center; height:100dvh;
+    font-family:Fredoka,sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; overflow:hidden}
   main {position:relative; width:min(100vw,177.77778dvh); aspect-ratio:16/9}
-  canvas {display:block; width:100%; height:100%; image-rendering:pixelated; touch-action:none}
+  canvas {display:block; width:100%; height:100%; touch-action:none}
   #touch {position:absolute; inset:auto 1.5% 3%; display:flex; gap:1.5%; pointer-events:none}
   #touch[hidden] {display:none}
   button {pointer-events:auto; width:10%; aspect-ratio:1; padding:0; color:white; background:#221d3688;
-    border:2px solid #ffffff99; border-radius:30%; touch-action:none; font:bold min(2.2vw,4dvh) monospace}
+    border:2px solid #ffffff99; border-radius:50%; touch-action:none; font:700 min(2.2vw,4dvh) Fredoka,sans-serif}
   button.active {background:#ffbc41cc}
   button:nth-child(3) {margin-left:auto}
   #status {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   @media (orientation:portrait) {#touch {bottom:-40%; gap:2%} button {width:17%;font-size:4vw}}
 </style>
 <main>
-  <canvas width="480" height="270" aria-label="Corgi Hop. Move with arrows, Space to jump, Down to dig, Shift to dash, Escape to pause. Use arrows and Enter for menus."></canvas>
+  <canvas width="1440" height="810" aria-label="Corgi Hop. Move with arrows, Space to jump, Down to dig, Shift to dash, Escape to pause. Use arrows and Enter for menus."></canvas>
   <div id="touch" hidden>
     <button data-key="ArrowLeft" aria-label="Move left">◀</button>
     <button data-key="ArrowRight" aria-label="Move right">▶</button>

@@ -1,4 +1,4 @@
-import {box,ink,cream,rect,oval,noise,line,gold} from '../art/pixel.ts'
+import {box,ink,cream,rect,oval,noise,line,gold,ramp,path} from '../art/paint.ts'
 import {text} from '../art/type.ts'
 import {cottage,oak,flower} from '../art/garden.ts'
 import {house} from '../art/markers.ts'
@@ -9,22 +9,19 @@ import {button,paw} from './widgets.ts'
 
 const stops=[[87,97],[240,87],[393,97],[393,208],[240,198],[87,208]]
 export function map(book:Book,t:number){
-  box(0,0,480,270,'#8bcc73')
+  box(0,0,480,270,ramp(0,270,'#63b972','#b7dc77','#6dbf79'))
   for(let i=0;i<95;i++){
     const x=noise(i)*480,y=noise(2*i+17)*270
-    box(x,y,4,2,'#69ac60')
+    oval(x,y,3,1,'#579e585c',-.3)
     if(i%5===0)flower(x,y,t,i)
   }
-  for(let j=0;j<480;j+=4){
-    const y=Math.round(145+Math.sin(j*.04)*6)
-    box(j,y-16,4,24,'#dbdc8b')
-    box(j,y-13,4,18,'#67bed6')
-    if(j%17===0)box(j,y-5,8,2,'#a5ebde')
-  }
+  for(const [c,w] of [['#e2d887',24],['#4da6bf',19],['#83d6e6',15]] as const)
+    path(0,140,[[80,167,132,120,202,139],[287,163,360,122,480,141]],undefined,c,w)
+  for(let j=0;j<18;j++)oval(noise(j)*480,139+8*Math.sin(noise(j)*15),4,1,'#fff8d15f')
   for(let i=1;i<6;i++){
     const [x,y]=stops[i-1],[xx,yy]=stops[i]
-    line(x-6,y-6,xx-6,yy-6,'#b78557',13)
-    line(x-5,y-5,xx-5,yy-5,'#ffe5a1',11)
+    line(x,y,xx,yy,'#b78557',13)
+    line(x,y,xx,yy,'#ffe5a1',11)
     for(let j=1;j<14;j++)oval(x+(xx-x)*j/14,y+(yy-y)*j/14,2,2,'#ce9560')
   }
   for(let j=0;j<4;j++){

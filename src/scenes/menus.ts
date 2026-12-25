@@ -1,6 +1,6 @@
 import {outfits,prices,type Book} from '../play/saves.ts'
 import type {Run} from '../play/run.ts'
-import {ink,cream,gold,panel,oval,rect} from '../art/pixel.ts'
+import {ink,cream,gold,panel,shadow,rect} from '../art/paint.ts'
 import {text} from '../art/type.ts'
 import {corgi} from '../art/corgi.ts'
 import {goodie} from '../art/goodies.ts'
@@ -17,7 +17,7 @@ export function wardrobe(book:Book,t:number){
   text(cakes(book)+' / 18 cupcakes',250,80)
   outfits.forEach((name,i)=>{
     const x=80+i*80
-    oval(x,158,28,4,'#e9c791')
+    shadow(x,158,28,4,'#ad6e3777')
     corgi(x,157,t+i*.6,{outfit:i,scale:1.6,happy:i===book.outfit})
     if(cakes(book)<prices[i]){
       rect(x-35,170,70,23,'#e2c198',5)
@@ -70,7 +70,7 @@ export function finish(run:Run,book:Book,t:number){
   const all=book.levels.every(p=>p.complete)
   heading(all?'Welcome Home!':'Level Complete!',44)
   text(run.level.world.title,240,69)
-  oval(240,143,36,5,'#dfbf93')
+  shadow(240,143,36,5,'#ad6e3777')
   corgi(240,143-Math.abs(Math.sin(t*3))*8,t,{outfit:book.outfit,scale:1.65,happy:true})
   const score=run.page
   ;(['bone','toy','cake'] as const).forEach((kind,i)=>{

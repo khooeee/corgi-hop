@@ -70,7 +70,7 @@ export class Run {
     for(const s of this.sparks){s.life-=dt;s.x+=s.dx*dt;s.y+=s.dy*dt;s.dy+=290*dt}
     this.sparks=this.sparks.filter(s=>s.life>0)
     if(this.respawn>0){
-      this.respawn-=dt
+      this.respawn=Math.max(0,this.respawn-dt)
       if(this.respawn<=0) this.spawn()
       return
     }

@@ -1,4 +1,4 @@
-import {paintOn,cream,ink,rect} from './art/pixel.ts'
+import {paintOn,cream,ink,rect} from './art/paint.ts'
 import {text} from './art/type.ts'
 import {Run,type Cue} from './play/run.ts'
 import {readBook,saveBook} from './play/saves.ts'
@@ -11,7 +11,17 @@ import {begin,buttons,hit} from './scenes/widgets.ts'
 
 type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'
 const canvas=document.querySelector('canvas')!
-paintOn(canvas.getContext('2d',{alpha:false})!)
+const context=canvas.getContext('2d',{alpha:false})!
+function resize(){
+  // Keep game coordinates independent of the display and browser zoom.
+  const scale=Math.max(2,Math.min(6,Math.ceil(canvas.clientWidth*devicePixelRatio/480)))
+  canvas.width=480*scale
+  canvas.height=270*scale
+  paintOn(context,scale)
+}
+resize()
+window.addEventListener('resize',resize)
+void document.fonts.load('700 100px Fredoka')
 const book=readBook()
 const touch=document.querySelector<HTMLElement>('#touch')!
 const status=document.querySelector<HTMLElement>('#status')!
