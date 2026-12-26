@@ -34,6 +34,7 @@ export function title(book:Book,t:number,touch:boolean,cute=false){
   button('help','?',391,23,24,24,false,1.55)
   musicButton(book.musicOff,424,23)
   button(book.muted?'silent':'sound',book.muted?'Unmute':'Mute',457,23,24,24)
+  button('reset','Restart Everything',73,247,126,18)
   rect(152,247,176,16,ink+'ae',8)
   text(touch?'Tap Play to start':'Arrows to choose  /  Enter to start',240,251.5,cream,.93)
 }

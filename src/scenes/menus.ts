@@ -57,15 +57,27 @@ export function help(touch:boolean){
 }
 
 export function pause(run:Run){
-  shade();panel(112,14,256,237)
-  heading('Paused',29)
-  text(run.level.world.title+'    '+run.page.bone.length+'/'+run.level.count.bone+' biscuits',240,52,ink,1,'center',237)
-  button('resume','Resume',240,78,132,24,true)
-  button('trail','Treat Trail',240,110,132)
-  button('restart','Restart Level',240,140,132)
-  button('help','Controls',240,170,132)
-  button('levels','Levels',240,200,132)
-  button('home','Title Screen',240,230,132)
+  shade();panel(103,4,274,262)
+  heading('Paused',20)
+  text(run.level.world.title+'    '+run.page.bone.length+'/'+run.level.count.bone+' biscuits',240,43,ink,1,'center',255)
+  button('resume','Resume',240,69,132,23,true)
+  button('trail','Treat Trail',240,99,132,22)
+  button('restart','Restart Level',240,129,132,22)
+  button('help','Controls',240,159,132,22)
+  button('levels','Levels',240,189,132,22)
+  button('home','Title Screen',240,219,132,22)
+  button('reset','Restart Everything',240,249,160,21)
+}
+
+export function resetConfirm(t:number){
+  scenery(0,0,t,true);shade();panel(61,44,358,181)
+  heading('Restart Everything?',62)
+  text('This clears every level, biscuit, upgrade',240,104,ink,1,'center',320)
+  text('outfit and music preference.',240,122,ink,1,'center',320)
+  text('You will get one more confirmation.',240,145,'#9a4939',1,'center',300)
+  button('cancel-reset','Keep Progress',158,188,124,24)
+  button('reset-confirm','Reset Everything',322,188,142,24,true)
+  text('Nothing changes until the second button press.',240,215,'#775064',.88,'center',330)
 }
 
 export function finish(run:Run,book:Book,t:number){

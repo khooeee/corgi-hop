@@ -2,10 +2,11 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {createCanvas} from '@napi-rs/canvas'
 import {Music} from '../src/music.ts'
-import {newBook,readBook,saveBook} from '../src/play/saves.ts'
+import {newBook,readBook,resetBook,saveBook} from '../src/play/saves.ts'
 import {Run} from '../src/play/run.ts'
 import {paintOn} from '../src/art/paint.ts'
 import {title} from '../src/scenes/title.ts'
+import {resetConfirm} from '../src/scenes/menus.ts'
 import {stage} from '../src/scenes/stage.ts'
 import {begin,buttons} from '../src/scenes/widgets.ts'
 
@@ -112,4 +113,24 @@ test('the title and game have separate music and speaker buttons',()=>{
       assert.ok(music.x+music.w+4<speaker.x)
     }
   }
+})
+
+test('resetBook clears progress, upgrades, outfits and music settings together',()=>{
+  const book=newBook()
+  book.outfit=4;book.muted=true;book.musicOff=true;book.last=5
+  book.levels[0].bone=[1,2,3];book.levels[2].cake=[4];book.levels[5].complete=true
+  const reset=resetBook(book)
+  assert.equal(reset,book)
+  assert.deepEqual(book,newBook())
+})
+
+test('restart everything is visible and requires a second action',()=>{
+  paintOn(createCanvas(480,270).getContext('2d'))
+  const book=newBook()
+  begin('')
+  title(book,0,false)
+  assert.ok(buttons.some(b=>b.action==='reset'))
+  begin('cancel-reset')
+  resetConfirm(0)
+  assert.deepEqual(buttons.map(b=>b.action),['cancel-reset','reset-confirm'])
 })

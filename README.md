@@ -21,6 +21,7 @@ Open **Corgi Hop.html** in a modern browser. The game runs offline. From a sourc
 | Restart level | R |
 | Toggle music | B or the music notes |
 | Mute or unmute all sound | M or the speaker |
+| Restart everything | Click **Restart Everything**, then confirm a second time |
 | Choose in menus | Arrows and Enter or click |
 
 Touch controls appear on touch devices. Play in landscape for a larger view.
@@ -49,6 +50,8 @@ Biscuits across all six levels count toward permanent upgrades. The biscuit mete
 Each level has three checkpoints and unlimited retries. Open **Levels** to pick any stop. Jump to the tennis ball above the opening lawn to try flying. The corgi grows wings for five seconds. Watch the countdown and steer over a landing spot before the wings disappear. Each ball returns after five seconds once you move clear of it. Cupcakes unlock the bandana, flower, top hat and crown at 2, 6, 12 and 18 cupcakes.
 
 Your checkpoints, collections and outfit stay in this browser when local storage is available. Use the same file path and browser for the best chance of retaining progress. Replay or restart to go back for missed items. Previously collected items stay collected.
+
+**Restart Everything** clears all six levels, biscuit collections, Treat Trail upgrades, outfits and music preferences. The game asks for a second confirmation before it saves the reset.
 
 ## Development
 

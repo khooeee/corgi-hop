@@ -13,6 +13,11 @@ export function newBook(){
   return {outfit:0, muted:false, musicOff:false, last:0, levels:Array.from({length:6},page)}
 }
 
+export function resetBook(book:Book){
+  Object.assign(book,newBook())
+  return book
+}
+
 export function readBook():Book {
   try {
     const data=JSON.parse(localStorage.getItem(key) ?? 'null')
