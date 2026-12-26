@@ -10,14 +10,22 @@ function page(){
 }
 
 export function newBook(){
-  return {outfit:0, muted:false, last:0, levels:Array.from({length:6},page)}
+  return {outfit:0, muted:false, musicOff:false, last:0, levels:Array.from({length:6},page)}
+}
+
+export function resetBook(book:Book){
+  Object.assign(book,newBook())
+  return book
 }
 
 export function readBook():Book {
   try {
     const data=JSON.parse(localStorage.getItem(key) ?? 'null')
     if(data?.levels?.length===6 && data.levels.every((p:Page)=>Array.isArray(p.toy)
-      && Array.isArray(p.cake) && Array.isArray(p.bone) && p.check>=0 && p.check<=3)) return data
+      && Array.isArray(p.cake) && Array.isArray(p.bone) && p.check>=0 && p.check<=3)){
+      data.musicOff=data.musicOff===true
+      return data
+    }
   } catch { /* Storage can be unavailable on local files. */ }
   return newBook()
 }

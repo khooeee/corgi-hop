@@ -37,14 +37,16 @@ export function help(touch:boolean){
   heading('How to play',33)
   const lines=touch?[
     ['Arrows','Move left or right'],['Jump','Hold to leap higher'],['Double jump','Tap Jump again in midair'],
-    ['Dig','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['Treat Trail','Tap the biscuit meter for upgrades']
+    ['Dig','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['Treat Trail','Tap the biscuit meter for upgrades'],
+    ['Music','Tap the notes to toggle music']
   ]:[
     ['A D / Arrows','Move left or right'],['Space / Up','Hold to leap higher'],['Double jump','Press jump again in midair'],
-    ['S / Down','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['R / Esc','Restart / Pause']
+    ['S / Down','Dig at sparkling dirt'],['Tennis ball','Fly up, down or right for 5 seconds'],['R / Esc','Restart / Pause'],
+    ['B / M','Toggle music / Mute all sound']
   ]
   lines.forEach(([a,b],i)=>{
-    text(a,81,62+i*16,'#a94b39',1,'left')
-    text(b,196,62+i*16,ink,1,'left',205)
+    text(a,81,57+i*14,'#a94b39',1,'left')
+    text(b,196,57+i*14,ink,1,'left',205)
   })
   rect(76,158,328,61,'#f0dab0',6)
   goodie('bone',93,170);goodie('toy',93,188);goodie('cake',93,207)
@@ -55,15 +57,27 @@ export function help(touch:boolean){
 }
 
 export function pause(run:Run){
-  shade();panel(112,14,256,237)
-  heading('Paused',29)
-  text(run.level.world.title+'    '+run.page.bone.length+'/'+run.level.count.bone+' biscuits',240,52,ink,1,'center',237)
-  button('resume','Resume',240,78,132,24,true)
-  button('trail','Treat Trail',240,110,132)
-  button('restart','Restart Level',240,140,132)
-  button('help','Controls',240,170,132)
-  button('levels','Levels',240,200,132)
-  button('home','Title Screen',240,230,132)
+  shade();panel(103,4,274,262)
+  heading('Paused',20)
+  text(run.level.world.title+'    '+run.page.bone.length+'/'+run.level.count.bone+' biscuits',240,43,ink,1,'center',255)
+  button('resume','Resume',240,69,132,23,true)
+  button('trail','Treat Trail',240,99,132,22)
+  button('restart','Restart Level',240,129,132,22)
+  button('help','Controls',240,159,132,22)
+  button('levels','Levels',240,189,132,22)
+  button('home','Title Screen',240,219,132,22)
+  button('reset','Restart Everything',240,249,160,21)
+}
+
+export function resetConfirm(t:number){
+  scenery(0,0,t,true);shade();panel(61,44,358,181)
+  heading('Restart Everything?',62)
+  text('This clears every level, biscuit, upgrade',240,104,ink,1,'center',320)
+  text('outfit and music preference.',240,122,ink,1,'center',320)
+  text('You will get one more confirmation.',240,145,'#9a4939',1,'center',300)
+  button('cancel-reset','Keep Progress',158,188,124,24)
+  button('reset-confirm','Reset Everything',322,188,142,24,true)
+  text('Nothing changes until the second button press.',240,215,'#775064',.88,'center',330)
 }
 
 export function finish(run:Run,book:Book,t:number){

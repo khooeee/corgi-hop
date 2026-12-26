@@ -7,7 +7,10 @@ const {outputFiles} = await build({
   write: false,
   minify: true,
   target: 'es2022',
-  define: {SQUEAK: JSON.stringify((await readFile('assets/squeak.wav')).toString('base64'))}
+  define: {
+    SQUEAK: JSON.stringify((await readFile('assets/squeak.wav')).toString('base64')),
+    BISCUIT_BOUNCE: JSON.stringify((await readFile('assets/biscuit-bounce.mp3')).toString('base64'))
+  }
 })
 const fontDir = 'node_modules/@fontsource/fredoka'
 const font = await readFile(fontDir+'/files/fredoka-latin-700-normal.woff2')

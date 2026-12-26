@@ -1,6 +1,9 @@
 import type {Cue} from './play/run.ts'
+import {Music} from './music.ts'
 
 declare const SQUEAK:string
+declare const BISCUIT_BOUNCE:string
+let music:Music|undefined
 let ctx:AudioContext|undefined, squeak:AudioBuffer|undefined
 const effects:Record<Exclude<Cue,'ball'>|'menu',number[]> = {
   jump:[330,670,.11,.044], spring:[260,1080,.19,.062],
@@ -15,10 +18,15 @@ export function enableAudio(){
   if(!globalThis.AudioContext)return
   if(!ctx){
     ctx=new AudioContext()
+    music=new Music(ctx,BISCUIT_BOUNCE)
     const data=Uint8Array.from(atob(SQUEAK),c=>c.charCodeAt(0))
     ctx.decodeAudioData(data.buffer).then(b=>squeak=b).catch(()=>{})
   }
   if(ctx.state==='suspended')void ctx.resume()
+}
+
+export function playMusic(on:boolean){
+  void music?.setPlaying(on)
 }
 
 export function sound(cue:Cue|'menu'){

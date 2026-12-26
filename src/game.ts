@@ -3,15 +3,15 @@ import {text} from './art/type.ts'
 import {Run,type Cue} from './play/run.ts'
 import {TreatTrail,tip} from './play/trail.ts'
 import {trailMenu} from './scenes/trail.ts'
-import {readBook,saveBook} from './play/saves.ts'
-import {sound,enableAudio} from './sound.ts'
+import {readBook,resetBook,saveBook} from './play/saves.ts'
+import {sound,enableAudio,playMusic} from './sound.ts'
 import {title} from './scenes/title.ts'
 import {map} from './scenes/map.ts'
 import {stage} from './scenes/stage.ts'
-import {finish,help,pause,wardrobe} from './scenes/menus.ts'
+import {finish,help,pause,resetConfirm,wardrobe} from './scenes/menus.ts'
 import {begin,buttons,hit} from './scenes/widgets.ts'
 
-type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'|'trail'
+type Screen='home'|'levels'|'outfits'|'play'|'paused'|'help'|'finish'|'trail'|'reset'
 const canvas=document.querySelector('canvas')!
 const context=canvas.getContext('2d',{alpha:false})!
 function resize(){
@@ -25,7 +25,7 @@ resize()
 window.addEventListener('resize',resize)
 void document.fonts.load('700 100px Fredoka')
 const book=readBook()
-const savedTrail=new TreatTrail(book)
+let savedTrail=new TreatTrail(book)
 const touch=document.querySelector<HTMLElement>('#touch')!
 const boltButton=touch.querySelector<HTMLButtonElement>('button[data-key="KeyX"]')!
 const digButton=touch.querySelector('button[data-key="ArrowDown"]')!
@@ -56,17 +56,23 @@ function clearKeys(){
   for(const b of Array.from(touch.children))b.classList.remove('active')
 }
 
+function syncMusic(){
+  playMusic(screen==='play' && !document.hidden && !book.muted && !book.musicOff)
+}
+
 function show(next:Screen){
   clearKeys()
-  if(next==='help'||next==='outfits'||next==='trail')previous=screen
+  if(next==='help'||next==='outfits'||next==='trail'||next==='reset')previous=screen
   screen=next
+  syncMusic()
   focus={home:'play',levels:'level'+book.last,outfits:'wear'+book.outfit,
-    play:'',trail:'back',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
+    play:'',trail:'back',reset:'cancel-reset',paused:'resume',help:'back',finish:book.last===5?'levels':'next'}[screen]
   touch.hidden=screen!=='play'||!touching
   if(screen==='trail'){
     const {total,next}=run?.trail??savedTrail
     status.textContent=total+' treats. '+(next?(next.at-total)+' more for '+next.name:'All upgrades unlocked!')
-  }else status.textContent=screen==='play'?run.level.world.title:screen
+  }else if(screen==='reset')status.textContent='Reset confirmation'
+  else status.textContent=screen==='play'?run.level.world.title:screen
   store()
   draw()
 }
@@ -77,10 +83,34 @@ function start(id:number,restart=false){
 }
 
 function act(action:string){
-  if(action==='silent'||action==='sound'){
-    book.muted=!book.muted
-    focus=book.muted?'silent':'sound'
+  if(action==='music'||action==='noMusic'||action==='silent'||action==='sound'){
+    if(action==='music'||action==='noMusic'){
+      book.musicOff=!book.musicOff
+      if(focus===action)focus=book.musicOff?'noMusic':'music'
+      status.textContent=book.musicOff?'Music off':book.muted?'Music on. All sound muted.':'Music on'
+    }else{
+      book.muted=!book.muted
+      if(focus===action)focus=book.muted?'silent':'sound'
+      status.textContent=book.muted?'All sound muted':'Sound on'
+    }
+    syncMusic()
     store();cue('menu');draw();return
+  }
+  if(action==='reset'){
+    show('reset')
+    return
+  }
+  if(action==='cancel-reset'){
+    show(previous)
+    return
+  }
+  if(action==='reset-confirm'){
+    resetBook(book)
+    savedTrail=new TreatTrail(book)
+    run=new Run(0,book,cue)
+    run.dirty=false
+    show('home')
+    return
   }
   cue('menu')
   if(action==='play')start(book.last)
@@ -139,12 +169,13 @@ function navigate(code:string){
 
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return
-  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','KeyX','KeyU','Space','Escape','Enter','Tab'].includes(e.code)
+  if(!['KeyA','KeyD','KeyS','KeyW','KeyR','KeyM','KeyB','KeyX','KeyU','Space','Escape','Enter','Tab'].includes(e.code)
     && !e.code.startsWith('Arrow'))return
   e.preventDefault()
   if(e.repeat)return
   enableAudio()
   if(e.code==='KeyM'){act(book.muted?'silent':'sound');return}
+  if(e.code==='KeyB'){act(book.musicOff?'noMusic':'music');return}
   down.add(e.code)
   pressed.add(e.code)
   navigate(e.code)
@@ -207,6 +238,7 @@ function draw(){
   if(screen==='levels')map(book,age)
   if(screen==='outfits')wardrobe(book,age,cute)
   if(screen==='help'){title(book,age,touching,cute);begin(focus);help(touching)}
+  if(screen==='reset')resetConfirm(age)
   if(screen==='play'||screen==='paused'||screen==='finish'){
     stage(run,book,touching,screen==='play')
     if(screen==='paused')pause(run)
