@@ -10,6 +10,7 @@ A standalone offline browser game. Run `npm run check` with Node 24 or newer bef
 - `src/scenes/` draws the title, map, wardrobe, menus and in-game view. `trail.ts` shows all eight upgrades and `stage.ts` shows the next reward and unlock notices.
 - The title and pause menus include a two-step Restart Everything flow. Keep its confirmation separate from the first button so a stray click cannot clear a save.
 - `src/sound.ts` shares a Web Audio context between effects and the level soundtrack. `src/music.ts` loops and resumes Biscuit Bounce. The MP3 and toy squeak are bundled from `assets/`.
+- `.github/workflows/pages.yml` builds the single-file game and deploys it to GitHub Pages after changes land on `main`.
 - `tests/` checks music playback, mechanics, route reachability, progress, Treat Trail upgrades, the flight countdown and the visibility of the corgi after a fall. `npm run cover` regenerates the project illustration with the same art as the game.
 
 Keep the game self-contained so opening it from a local file works without a server.
