@@ -6,6 +6,8 @@ Run to the golden doghouse in six illustrated neighborhoods. Follow biscuit trai
 
 Open **Corgi Hop.html** in a modern browser. The game runs offline. From a source checkout, use Node 24 or newer, run `npm ci` and then `npm run build`. The file appears in `dist/`.
 
+The game is also published from `main` at `https://khooeee.github.io/corgi-hop/` when GitHub Pages finishes its deployment.
+
 ## Controls
 
 | Action | Keyboard |
